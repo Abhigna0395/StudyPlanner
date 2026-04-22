@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Cozy cat mascot">
+  <rect width="320" height="240" rx="24" fill="#FFF3D9"/>
+  <ellipse cx="160" cy="176" rx="88" ry="42" fill="#F1D1A8"/>
+  <circle cx="160" cy="108" r="70" fill="#E6B980"/>
+  <polygon points="108,72 132,28 152,76" fill="#D98C3F"/>
+  <polygon points="212,72 188,28 168,76" fill="#D98C3F"/>
+  <circle cx="136" cy="106" r="8" fill="#5A3E2B"/>
+  <circle cx="184" cy="106" r="8" fill="#5A3E2B"/>
+  <path d="M150 128 Q160 136 170 128" stroke="#5A3E2B" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M104 120 H136 M104 132 H136 M184 120 H216 M184 132 H216" stroke="#C27838" stroke-width="3" stroke-linecap="round"/>
+  <rect x="116" y="178" width="88" height="26" rx="13" fill="#D98C3F"/>
+  <text x="160" y="196" text-anchor="middle" font-size="12" font-family="Poppins, Arial" fill="#FFF3D9">Stay Cozy, Stay Focused</text>
+</svg>

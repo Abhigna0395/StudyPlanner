@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Syllabus | Study Planner{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Syllabus Tracker</h1>
+  <p>Add subjects, topics, and attach learning resources (links and files).</p>
+</section>
+
+<section class="grid cards-2">
+  <article class="card">
+    <h3>Add Subject</h3>
+    <form method="POST" class="form-grid">
+      <input type="hidden" name="form_type" value="subject">
+      <label>Subject Name</label>
+      <input type="text" name="name" required>
+      <button type="submit" class="btn">Add Subject</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Subject Progress</h3>
+    <div class="stack">
+      {% for row in subject_progress %}
+      <div class="item">
+        <div>
+          <strong>{{ row.subject.name }}</strong>
+          <small>{{ row.done }}/{{ row.total }} completed</small>
+          <div class="progress"><span style="width: {{ row.percent }}%"></span></div>
+        </div>
+        <form action="{{ url_for('syllabus.delete_subject', subject_id=row.subject.id) }}" method="POST">
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </div>
+
+      <form method="POST" class="mini-form" enctype="multipart/form-data">
+        <input type="hidden" name="form_type" value="topic">
+        <input type="hidden" name="subject_id" value="{{ row.subject.id }}">
+        <input type="text" name="topic_name" placeholder="Add topic for {{ row.subject.name }}" required>
+        <div class="inline-fields">
+          <select name="difficulty">
+            <option>Easy</option>
+            <option selected>Medium</option>
+            <option>Hard</option>
+          </select>
+          <input type="number" name="estimated_minutes" min="15" step="15" value="60" placeholder="Minutes">
+        </div>
+        <input type="url" name="resource_link" placeholder="Resource link (YouTube, PDF URL, article)">
+        <input type="file" name="resource_file" accept=".pdf,.png,.jpg,.jpeg,.txt,.md">
+        <button class="btn ghost" type="submit">Add Topic</button>
+      </form>
+
+      <ul class="list-clean topic-list">
+        {% for topic in row.subject.topics %}
+        <li>
+          <form action="{{ url_for('syllabus.toggle_topic', topic_id=topic.id) }}" method="POST" class="inline-form">
+            <button type="submit" class="btn ghost">{{ 'Mark Pending' if topic.completed else 'Mark Done' }}</button>
+          </form>
+          <span class="{{ 'line-through' if topic.completed else '' }}">{{ topic.name }}</span>
+          <small class="pill">{{ topic.difficulty }}</small>
+          <small>{{ topic.estimated_minutes }} min</small>
+          {% if topic.resource_link %}
+          <a class="btn ghost" href="{{ topic.resource_link }}" target="_blank" rel="noopener">Open Link</a>
+          {% endif %}
+          {% if topic.file_path %}
+          <a class="btn ghost" href="{{ url_for('static', filename=topic.file_path) }}" target="_blank" rel="noopener">View File</a>
+          {% endif %}
+
+          <details>
+            <summary class="btn ghost">Attach Resource</summary>
+            <form method="POST" action="{{ url_for('syllabus.upload_resource', topic_id=topic.id) }}" class="mini-form" enctype="multipart/form-data">
+              <input type="url" name="resource_link" value="{{ topic.resource_link }}" placeholder="Resource link">
+              <input type="file" name="resource_file" accept=".pdf,.png,.jpg,.jpeg,.txt,.md">
+              <button class="btn" type="submit">Save Resource</button>
+            </form>
+          </details>
+        </li>
+        {% else %}
+        <li>No topics yet.</li>
+        {% endfor %}
+      </ul>
+      <p><strong>Remaining time:</strong> {{ row.remaining_minutes }} min</p>
+      {% else %}
+      <p>No subjects yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

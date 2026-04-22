@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Tasks | Study Planner{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>To-Do List</h1>
+  <p>Check off tasks gently and keep deadlines in sight.</p>
+</section>
+
+<section class="grid cards-2">
+  <article class="card">
+    <h3>✨ Add Task</h3>
+    <form method="POST" class="form-grid">
+      <label>Title</label>
+      <input type="text" name="title" required>
+
+      <label>Description</label>
+      <textarea name="description" rows="3"></textarea>
+
+      <label>Priority</label>
+      <select name="priority">
+        <option>High</option>
+        <option selected>Medium</option>
+        <option>Low</option>
+      </select>
+
+      <label>Deadline</label>
+      <input type="datetime-local" name="deadline">
+
+      <label>Reminder</label>
+      <div class="inline-fields">
+        <input type="number" name="reminder_amount" min="1" value="1" required>
+        <select name="reminder_unit">
+          <option value="hours" selected>Hours before</option>
+          <option value="minutes">Minutes before</option>
+        </select>
+      </div>
+
+      <button class="btn" type="submit">Add Task</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <div class="title-row">
+      <h3>🌿 Your Tasks</h3>
+      <form method="GET" class="inline-search">
+        <input type="text" name="q" placeholder="Search task..." value="{{ search }}">
+        <button class="btn ghost" type="submit">Search</button>
+      </form>
+    </div>
+
+    <div class="stack">
+      {% for task in tasks %}
+      <div class="item {{ 'done' if task.completed else '' }}">
+        <div>
+          <strong class="task-title {{ 'line-through' if task.completed else '' }}">{{ task.title }}</strong>
+          <p>{{ task.description }}</p>
+          <small>{{ task.deadline.strftime('%d %b %Y %H:%M') if task.deadline else 'No deadline' }}</small>
+          <span class="pill {{ task.priority|lower }}">{{ task.priority }}</span>
+          {% if task.reminder_time %}
+          <p><small>Reminder: {{ task.reminder_time.strftime('%d %b %Y %H:%M') }} | {{ 'Email sent' if task.email_sent else 'Pending' }}</small></p>
+          {% endif %}
+        </div>
+        <div class="item-actions">
+          <form action="{{ url_for('tasks.toggle_task', task_id=task.id) }}" method="POST"><button class="btn ghost" type="submit">{{ 'Undo' if task.completed else 'Done' }}</button></form>
+          <details>
+            <summary class="btn ghost">Edit</summary>
+            <form action="{{ url_for('tasks.edit_task', task_id=task.id) }}" method="POST" class="mini-form">
+              <input name="title" value="{{ task.title }}" required>
+              <input name="description" value="{{ task.description }}">
+              <select name="priority">
+                <option {% if task.priority=='High' %}selected{% endif %}>High</option>
+                <option {% if task.priority=='Medium' %}selected{% endif %}>Medium</option>
+                <option {% if task.priority=='Low' %}selected{% endif %}>Low</option>
+              </select>
+              <input type="datetime-local" name="deadline" value="{{ task.deadline.strftime('%Y-%m-%dT%H:%M') if task.deadline else '' }}">
+              <div class="inline-fields">
+                <input type="number" min="1" name="reminder_amount" value="{{ task_reminder_defaults[task.id][0] if task.id in task_reminder_defaults else 1 }}" required>
+                <select name="reminder_unit">
+                  <option value="hours" {% if task.id in task_reminder_defaults and task_reminder_defaults[task.id][1]=='hours' %}selected{% endif %}>Hours before</option>
+                  <option value="minutes" {% if task.id in task_reminder_defaults and task_reminder_defaults[task.id][1]=='minutes' %}selected{% endif %}>Minutes before</option>
+                </select>
+              </div>
+              <button class="btn" type="submit">Save</button>
+            </form>
+          </details>
+          <form action="{{ url_for('tasks.delete_task', task_id=task.id) }}" method="POST"><button class="btn danger" type="submit">Delete</button></form>
+        </div>
+      </div>
+      {% else %}
+      <p>No tasks yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Calendar | Study Planner{% endblock %}
+{% block content %}
+<section class="page-head title-row">
+  <div>
+    <h1>Cozy Calendar</h1>
+    <p>Track reminders and deadlines with a gentle monthly planner view.</p>
+  </div>
+  <div class="month-nav">
+    <a class="btn ghost" href="{{ url_for('calendar.monthly_calendar', year=prev_year, month=prev_month) }}">◀ Prev</a>
+    <h3>{{ month_name }} {{ year }}</h3>
+    <a class="btn ghost" href="{{ url_for('calendar.monthly_calendar', year=next_year, month=next_month) }}">Next ▶</a>
+  </div>
+</section>
+
+<section class="grid cards-3">
+  <article class="card calendar-card wide-2">
+    <div class="calendar-grid">
+      <div class="day-head">Mon</div><div class="day-head">Tue</div><div class="day-head">Wed</div><div class="day-head">Thu</div><div class="day-head">Fri</div><div class="day-head">Sat</div><div class="day-head">Sun</div>
+      {% for week in month_matrix %}
+        {% for day in week %}
+          {% set key = day.isoformat() %}
+          <div class="day-cell {{ 'muted' if day.month != month else '' }} {{ 'today' if day == today else '' }}">
+            <div class="day-num">{{ day.day }}</div>
+            {% if reminder_map.get(key) %}
+              {% for reminder in reminder_map.get(key) %}
+              <div class="event-pill">{{ reminder.title }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card">
+    <h3>🗓 Add Reminder</h3>
+    <form method="POST" class="form-grid">
+      <label>Title</label>
+      <input name="title" required>
+      <label>Date</label>
+      <input type="date" name="event_date" required>
+      <label>Type</label>
+      <select name="event_type">
+        <option>Reminder</option>
+        <option>Deadline</option>
+        <option>Event</option>
+      </select>
+      <button class="btn" type="submit">Save</button>
+    </form>
+
+    <h3>🔔 All Reminders</h3>
+    <div class="stack compact">
+      {% for date_key, reminders in reminder_map.items() %}
+        {% for reminder in reminders %}
+        <div class="item">
+          <div>
+            <strong>{{ reminder.title }}</strong>
+            <small>{{ reminder.event_type }} | {{ reminder.event_date.strftime('%d %b %Y') }}</small>
+          </div>
+          <form method="POST" action="{{ url_for('calendar.delete_reminder', reminder_id=reminder.id) }}">
+            <button class="btn danger" type="submit">Delete</button>
+          </form>
+        </div>
+        {% endfor %}
+      {% else %}
+      <p>No reminders.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Notes | Study Planner{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Notes</h1>
+  <p>Store quick summaries and subject-wise notes.</p>
+</section>
+
+<section class="grid cards-2">
+  <article class="card">
+    <h3>Create Note</h3>
+    <form method="POST" class="form-grid">
+      <label>Title</label>
+      <input type="text" name="title" required>
+      <label>Subject</label>
+      <input type="text" name="subject" placeholder="Math, Physics...">
+      <label>Tags</label>
+      <input type="text" name="tags" placeholder="#math, #revision">
+      <label>Content</label>
+      <textarea name="content" rows="7" required></textarea>
+      <button class="btn" type="submit">Save Note</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <div class="title-row">
+      <h3>Saved Notes</h3>
+      <form method="GET" class="inline-search search-cluster">
+        <input type="text" name="q" placeholder="Search title or subject" value="{{ search }}">
+        <select name="tag">
+          <option value="">All tags</option>
+          {% for item in available_tags %}
+          <option value="{{ item }}" {% if selected_tag == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn ghost" type="submit">Search</button>
+      </form>
+    </div>
+
+    <div class="stack">
+      {% for note in notes %}
+      <details class="item">
+        <summary>
+          <strong>{{ note.title }}</strong>
+          <span class="pill">{{ note.subject }}</span>
+        </summary>
+        <p>{{ note.content }}</p>
+        {% if note.tags %}
+        <div class="tag-row">
+          {% for tag in note.tags.split(',') %}
+          {% if tag.strip() %}
+          <span class="pill">{{ tag.strip() }}</span>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+        <small>Updated {{ note.updated_at.strftime('%d %b %Y %H:%M') }}</small>
+
+        <form action="{{ url_for('notes.edit_note', note_id=note.id) }}" method="POST" class="mini-form">
+          <input name="title" value="{{ note.title }}" required>
+          <input name="subject" value="{{ note.subject }}">
+          <input name="tags" value="{{ note.tags }}" placeholder="#math, #revision">
+          <textarea name="content" rows="4">{{ note.content }}</textarea>
+          <button class="btn" type="submit">Update</button>
+        </form>
+
+        <form action="{{ url_for('notes.delete_note', note_id=note.id) }}" method="POST">
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </details>
+      {% else %}
+      <p>No notes yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

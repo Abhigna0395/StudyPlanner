@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Weekly Reflection | Study Planner{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Weekly Reflection</h1>
+  <p>Capture wins, blockers, and improvements each week.</p>
+</section>
+
+<section class="grid cards-2">
+  <article class="card">
+    <h3>This Week</h3>
+    <form method="POST" class="form-grid">
+      <label>What went well?</label>
+      <textarea name="went_well" rows="4" required></textarea>
+
+      <label>What did not go well?</label>
+      <textarea name="not_well" rows="4" required></textarea>
+
+      <label>Improvements for next week</label>
+      <textarea name="improvements" rows="4" required></textarea>
+
+      <button class="btn" type="submit">Save Reflection</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Past Reflections</h3>
+    <div class="stack">
+      {% for r in reflections %}
+      <details class="item">
+        <summary><strong>Week of {{ r.week_start.strftime('%d %b %Y') }}</strong></summary>
+        <p><strong>Went well:</strong> {{ r.went_well }}</p>
+        <p><strong>Didn't go well:</strong> {{ r.not_well }}</p>
+        <p><strong>Improvements:</strong> {{ r.improvements }}</p>
+      </details>
+      {% else %}
+      <p>No reflections yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

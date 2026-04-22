@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Study Planner{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+{% block content %}
+<section class="page-head cozy-head">
+  <div>
+    <h1>Cozy Planner Dashboard</h1>
+    <p>{{ quote }}</p>
+  </div>
+  <div class="mascot-wrap">
+    <img src="{{ url_for('static', filename='images/cozy-cat.svg') }}" alt="Cozy cat mascot" />
+  </div>
+</section>
+
+<section class="grid cards-4">
+  <article class="card stat">
+    <h3>Today's Study</h3>
+    <p class="metric">{{ study_today_minutes }} min</p>
+  </article>
+  <article class="card stat">
+    <h3>This Week</h3>
+    <p class="metric">{{ study_week_minutes }} min</p>
+  </article>
+  <article class="card stat">
+    <h3>Syllabus Progress</h3>
+    <p class="metric">{{ progress_percent }}%</p>
+    <div class="progress"><span style="width: {{ progress_percent }}%"></span></div>
+  </article>
+  <article class="card stat">
+    <h3>Pomodoro Sessions</h3>
+    <p class="metric">{{ pomodoro_sessions_week }}</p>
+  </article>
+</section>
+
+<section class="grid cards-3">
+  <article class="card stat highlight">
+    <h3>Focus Score</h3>
+    <p class="metric">{{ focus_score.score }}</p>
+    <span class="pill">{{ focus_score.label }}</span>
+    <div class="progress"><span style="width: {{ focus_score.score }}%"></span></div>
+  </article>
+  <article class="card stat highlight">
+    <h3>Current Streak</h3>
+    <p class="metric">{{ current_user.streak_days }}</p>
+    <span class="pill">Day streak</span>
+  </article>
+  <article class="card stat highlight">
+    <h3>XP Points</h3>
+    <p class="metric">{{ current_user.xp_points }}</p>
+    <span class="pill">Gamified progress</span>
+  </article>
+</section>
+
+<section class="grid cards-2">
+  <article class="card wide-2">
+    <div class="title-row">
+      <h3>Smart Daily Plan</h3>
+      <form method="GET" class="inline-search">
+        <input type="number" min="30" step="15" name="plan_minutes" value="{{ plan_minutes }}" placeholder="Minutes budget">
+        <button class="btn ghost" type="submit">Regenerate</button>
+      </form>
+    </div>
+    <div class="stack">
+      {% for item in smart_plan %}
+      <div class="item">
+        <div>
+          <strong>{{ item.title }}</strong>
+          <small>{{ item.minutes }} min | {{ item.reason }}</small>
+        </div>
+        <span class="pill">{{ item.kind|capitalize }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card">
+    <h3>Revision Deck</h3>
+    <div class="stack">
+      {% for item in due_revision_items %}
+      <div class="item">
+        <div>
+          <strong>{{ item.topic.name }}</strong>
+          <small>Interval: {{ item.interval_days }} day(s) | Repetitions: {{ item.repetitions }}</small>
+        </div>
+        <div class="item-actions">
+          <form method="POST" action="{{ url_for('dashboard.review_revision', item_id=item.id, result='again') }}">
+            <button class="btn ghost" type="submit">Again</button>
+          </form>
+          <form method="POST" action="{{ url_for('dashboard.review_revision', item_id=item.id, result='done') }}">
+            <button class="btn" type="submit">Done</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <p>No revision due today. Great consistency.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card">
+    <h3>{{ weekly_story.title }}</h3>
+    <small>{{ weekly_story.subtitle }}</small>
+    <div class="grid cards-3 recap-metrics">
+      <div class="metric-chip">
+        <strong>{{ weekly_story.metrics.study_hours }}</strong>
+        <small>Hours</small>
+      </div>
+      <div class="metric-chip">
+        <strong>{{ weekly_story.metrics.best_day }}</strong>
+        <small>Best Day</small>
+      </div>
+      <div class="metric-chip">
+        <strong>{{ weekly_story.metrics.task_completion }}%</strong>
+        <small>Task Rate</small>
+      </div>
+    </div>
+    <div class="stack">
+      {% for line in weekly_story.highlights %}
+      <div class="item"><span>{{ line }}</span></div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card wide-2" id="analytics-overview">
+    <div class="title-row">
+      <h3>Analytics Overview</h3>
+      <small>Live chart data from your study activity</small>
+    </div>
+    <div class="grid cards-2 analytics-grid">
+      <div class="chart-card">
+        <h4>Daily and Weekly Study Hours</h4>
+        <canvas id="dailyWeeklyChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>Subject Distribution</h4>
+        <canvas id="subjectChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>Task Completion Rate</h4>
+        <canvas id="taskChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>Pomodoro Sessions Completed</h4>
+        <div class="metric-stack">
+          <p class="metric">{{ pomodoro_sessions_week }}</p>
+          <p class="muted">This week</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <h3>Recommendations</h3>
+    <div class="stack">
+      {% for recommendation in recommendations %}
+      <div class="item">
+        <span>{{ recommendation }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card">
+    <h3>Weekly Insights</h3>
+    <div class="stack">
+      {% for insight in weekly_insights %}
+      <div class="item">
+        <span>{{ insight }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card">
+    <h3>Today's Tasks</h3>
+    {% if todays_tasks %}
+      <ul class="list-clean checklist">
+        {% for task in todays_tasks %}
+          <li>
+            <form action="{{ url_for('tasks.toggle_task', task_id=task.id) }}" method="POST" class="task-check-form">
+              <label class="task-check-label">
+                <input class="task-check-toggle" type="checkbox" {% if task.completed %}checked{% endif %}>
+                <span class="check-indicator"></span>
+                <span class="task-title {{ 'line-through' if task.completed else '' }}">{{ task.title }}</span>
+                <span class="pill {{ task.priority|lower }}">{{ task.priority }}</span>
+              </label>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No tasks due today.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <h3>Upcoming Tasks & Reminders</h3>
+    {% if upcoming_deadlines %}
+      <ul class="list-clean">
+        {% for task in upcoming_deadlines %}
+          <li>
+            <div>
+              <strong>{{ task.title }}</strong>
+              <small>{{ task.deadline.strftime('%d %b %Y %H:%M') if task.deadline else 'No date' }}</small>
+            </div>
+            <small>{{ 'Reminder Sent' if task.email_sent else 'Reminder Pending' }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No upcoming deadlines.</p>
+    {% endif %}
+  </article>
+
+  <article class="card planner-calendar">
+    <h3>Calendar View</h3>
+    <p>Switch between monthly planning and reminders in one place.</p>
+    <div class="calendar-preview">
+      <img src="{{ url_for('static', filename='images/planner-sticker.svg') }}" alt="Planner icon" />
+      <a class="btn" href="{{ url_for('calendar.monthly_calendar') }}">Open Calendar</a>
+    </div>
+  </article>
+
+  <article class="card wide-2">
+    <h3>Study Resources</h3>
+    <div class="stack">
+      {% for topic in recent_resources %}
+      <div class="item">
+        <div>
+          <strong>{{ topic.name }}</strong>
+          <small>{{ topic.subject.name }}</small>
+        </div>
+        <div class="item-actions">
+          {% if topic.resource_link %}
+          <a class="btn ghost" href="{{ topic.resource_link }}" target="_blank" rel="noopener">Link</a>
+          {% endif %}
+          {% if topic.file_path %}
+          <a class="btn ghost" href="{{ url_for('static', filename=topic.file_path) }}" target="_blank" rel="noopener">File</a>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <p>No linked/uploaded resources yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="grid cards-4 quick-nav">
+  <a class="card nav-card" href="{{ url_for('tasks.manage_tasks') }}"><i class="fa-solid fa-list-check"></i> Manage To-Do</a>
+  <a class="card nav-card" href="{{ url_for('syllabus.manage_syllabus') }}"><i class="fa-solid fa-graduation-cap"></i> Track Syllabus</a>
+  <a class="card nav-card" href="{{ url_for('calendar.monthly_calendar') }}"><i class="fa-solid fa-calendar-days"></i> View Calendar</a>
+  <a class="card nav-card" href="{{ url_for('sessions.manage_sessions') }}"><i class="fa-solid fa-clock"></i> Study Sessions</a>
+</section>
+
+<script>
+  window.studyAnalytics = {{ analytics_data|tojson }};
+  window.studyInsights = {{ weekly_insights|tojson }};
+</script>
+{% endblock %}

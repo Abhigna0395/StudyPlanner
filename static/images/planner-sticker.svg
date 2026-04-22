@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Planner sticker">
+  <circle cx="60" cy="60" r="54" fill="#E6B980"/>
+  <circle cx="60" cy="60" r="44" fill="#FFF3D9"/>
+  <rect x="34" y="30" width="52" height="60" rx="8" fill="#F7E6C4" stroke="#D98C3F"/>
+  <line x1="44" y1="46" x2="76" y2="46" stroke="#D98C3F" stroke-width="3"/>
+  <line x1="44" y1="58" x2="76" y2="58" stroke="#D98C3F" stroke-width="3"/>
+  <line x1="44" y1="70" x2="68" y2="70" stroke="#D98C3F" stroke-width="3"/>
+  <circle cx="74" cy="70" r="5" fill="#5A3E2B"/>
+</svg>

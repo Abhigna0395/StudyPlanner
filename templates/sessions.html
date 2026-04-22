@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Study Sessions | Study Planner{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Study Sessions</h1>
+  <p>Track your focused work and analytics.</p>
+</section>
+
+<section class="grid cards-3">
+  <article class="card">
+    <h3>Manual Session Entry</h3>
+    <form method="POST" class="form-grid">
+      <label>Subject</label>
+      <input name="subject" required>
+      <label>Duration (minutes)</label>
+      <input name="duration_minutes" type="number" min="1" required>
+      <label>Date</label>
+      <input type="date" name="session_date">
+      <button class="btn" type="submit">Save Session</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Start/Stop Session</h3>
+    <form method="POST" action="{{ url_for('sessions.start_session_timer') }}" class="form-grid">
+      <label>Subject</label>
+      <input name="subject" placeholder="Deep Work" required>
+      <button class="btn" type="submit">Start</button>
+    </form>
+    <form method="POST" action="{{ url_for('sessions.stop_session_timer') }}">
+      <button class="btn ghost" type="submit">Stop & Save</button>
+    </form>
+  </article>
+
+  <article class="card" id="pomodoroCard" data-complete-url="{{ url_for('sessions.pomodoro_complete') }}">
+    <h3>Pomodoro Timer</h3>
+    <p id="pomodoroTime" class="metric">25:00</p>
+    <div class="btn-row">
+      <button class="btn" id="pomodoroStart">Start</button>
+      <button class="btn ghost" id="pomodoroPause">Pause</button>
+      <button class="btn ghost" id="pomodoroReset">Reset</button>
+    </div>
+    <small>Completed sessions are tracked automatically.</small>
+  </article>
+</section>
+
+<section class="grid cards-2">
+  <article class="card">
+    <h3>Daily Hours (Last 7 Days)</h3>
+    <canvas id="studyChart" data-labels='{{ chart_labels|tojson }}' data-values='{{ chart_values|tojson }}'></canvas>
+  </article>
+
+  <article class="card">
+    <h3>Session History</h3>
+    <div class="stack compact">
+      {% for s in sessions %}
+      <div class="item">
+        <div>
+          <strong>{{ s.subject }}</strong>
+          <small>{{ s.duration_minutes }} min | {{ s.session_date.strftime('%d %b %Y') }}</small>
+        </div>
+        <form method="POST" action="{{ url_for('sessions.delete_session', session_id=s.id) }}">
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </div>
+      {% else %}
+      <p>No study sessions yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

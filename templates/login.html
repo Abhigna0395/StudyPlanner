@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Login | Study Planner{% endblock %}
+{% block auth_content %}
+<section class="auth-shell login-shell">
+  <article class="auth-visual">
+    <div class="auth-visual-circle">
+      <img src="{{ url_for('static', filename='images/study-student.svg') }}" alt="Student studying illustration" />
+    </div>
+    <h2>Plan softly, achieve steadily</h2>
+    <p>Your calm productivity space for daily wins.</p>
+  </article>
+
+  <article class="auth-card login-card">
+    <h1>Welcome to Study Planner</h1>
+    <p class="auth-subtitle">Take a deep breath and jump back into focused progress.</p>
+
+    <form method="POST" class="form-grid auth-form">
+      <label>Email</label>
+      <input type="email" name="email" placeholder="you@example.com" required />
+
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Enter your password" required />
+
+      <div class="auth-row">
+        <label class="remember-row">
+          <input type="checkbox" name="remember" />
+          <span>Remember me</span>
+        </label>
+        <a href="#" class="auth-link">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn auth-submit">Login</button>
+    </form>
+
+    <p class="auth-foot">No account? <a class="auth-link" href="{{ url_for('auth.register') }}">Create one</a></p>
+  </article>
+</section>
+{% endblock %}
